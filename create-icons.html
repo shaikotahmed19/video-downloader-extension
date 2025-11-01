@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Generator for Video Downloader</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .icon-container {
+      display: inline-block;
+      margin: 20px;
+      text-align: center;
+    }
+    canvas {
+      border: 2px solid #ddd;
+      display: block;
+      margin: 10px auto;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .download-all {
+      background: #28a745;
+      margin: 20px 0;
+      padding: 15px 30px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 Icon Generator for Social Video Downloader</h1>
+  <p>Click buttons below to generate and download icons for your Chrome extension.</p>
+  
+  <div id="iconContainer">
+    <div class="icon-container">
+      <canvas id="icon16" width="16" height="16"></canvas>
+      <p>16x16</p>
+      <button onclick="downloadIcon('icon16', 'icon16.png')">Download</button>
+    </div>
+    
+    <div class="icon-container">
+      <canvas id="icon48" width="48" height="48"></canvas>
+      <p>48x48</p>
+      <button onclick="downloadIcon('icon48', 'icon48.png')">Download</button>
+    </div>
+    
+    <div class="icon-container">
+      <canvas id="icon128" width="128" height="128"></canvas>
+      <p>128x128</p>
+      <button onclick="downloadIcon('icon128', 'icon128.png')">Download</button>
+    </div>
+  </div>
+  
+  <button class="download-all" onclick="downloadAll()">📥 Download All Icons</button>
+  
+  <script>
+    function createIcon(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const size = parseInt(canvas.width);
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, size, size);
+      
+      // Create gradient background
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      
+      // Draw rounded rectangle background
+      const cornerRadius = size * 0.15;
+      ctx.fillStyle = gradient;
+      roundRect(ctx, 0, 0, size, size, cornerRadius);
+      ctx.fill();
+      
+      // Draw download icon
+      ctx.fillStyle = 'white';
+      
+      const centerX = size / 2;
+      const centerY = size / 2;
+      
+      // Draw down arrow based on size
+      if (size >= 48) {
+        // Larger icons: detailed download icon
+        drawDownloadIcon(ctx, centerX, centerY, size);
+      } else {
+        // Smaller icons: simple arrow
+        drawSimpleArrow(ctx, centerX, centerY, size);
+      }
+    }
+    
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+    
+    function drawDownloadIcon(ctx, x, y, size) {
+      // Scale based on icon size
+      const scale = size / 128;
+      
+      // Draw cloud/disk top
+      ctx.beginPath();
+      ctx.arc(x, y - size * 0.15, size * 0.25 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Draw rectangular bottom
+      const rectW = size * 0.35 * scale;
+      const rectH = size * 0.2 * scale;
+      ctx.fillRect(x - rectW / 2, y - size * 0.05, rectW, rectH);
+      
+      // Draw down arrow
+      drawSimpleArrow(ctx, x, y + size * 0.15, size);
+    }
+    
+    function drawSimpleArrow(ctx, x, y, size) {
+      // Draw down arrow (simple)
+      const arrowSize = size * 0.15;
+      
+      ctx.beginPath();
+      ctx.moveTo(x - arrowSize, y);
+      ctx.lineTo(x, y + arrowSize);
+      ctx.lineTo(x + arrowSize, y);
+      ctx.lineTo(x, y - arrowSize);
+      ctx.closePath();
+      ctx.fill();
+    }
+    
+    function downloadIcon(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+    
+    function downloadAll() {
+      downloadIcon('icon16', 'icon16.png');
+      setTimeout(() => downloadIcon('icon48', 'icon48.png'), 500);
+      setTimeout(() => downloadIcon('icon128', 'icon128.png'), 1000);
+      
+      alert('All icons downloaded! Place them in the "icons" folder.');
+    }
+    
+    // Create all icons on load
+    window.onload = () => {
+      createIcon('icon16');
+      createIcon('icon48');
+      createIcon('icon128');
+    };
+  </script>
+</body>
+</html>
+
